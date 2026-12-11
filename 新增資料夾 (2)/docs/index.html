@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="從校名、科別和學位，拼出名人成名或入行前的升學路線。">
+<title>名人的職前學制</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fffaf2;
+  --surface: #fffefa;
+  --ink: #382b48;
+  --muted: #61546e;
+  --violet: #633dad;
+  --violet-deep: #50308e;
+  --lavender: #f0e8ff;
+  --mint: #e2f4ea;
+  --green: #255b43;
+  --peach: #ffe8d5;
+  --line: #d9cbe8;
+  --shadow: 0 5px 0 #e7daed;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: radial-gradient(#e6d6ee 1px, transparent 1px) 0 0 / 22px 22px, var(--paper);
+  font: 1rem/1.6 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+main { max-width: 1130px; margin: auto; padding: 22px clamp(14px, 4vw, 48px) 45px; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 4px 2px 13px; }
+.brand { color: var(--violet-deep); font-weight: 850; letter-spacing: .04em; }
+.status { font-weight: 750; white-space: nowrap; }
+#clock { color: var(--violet-deep); font-variant-numeric: tabular-nums; margin-right: 8px; }
+.progress { height: 6px; margin-bottom: 17px; border-radius: 10px; overflow: hidden; background: #ece1f5; }
+.progress span { display: block; height: 100%; background: linear-gradient(90deg,#8060cc,#439979); transition: width .2s; }
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding: clamp(20px,4vw,35px);
+  overflow: hidden;
+  border: 1px solid #d8c5ee;
+  border-radius: 30px;
+  background: linear-gradient(117deg,#f0e6ff 0%,#f7edfb 52%,#ffe9d7 100%);
+  box-shadow: var(--shadow);
+}
+.hero-icons { display: flex; gap: clamp(4px,1vw,12px); align-items: center; }
+.hero-icons span { display: grid; place-items: center; width: clamp(39px,6vw,65px); aspect-ratio: 1; border: 1px solid #d8c5ee; border-radius: 30%; font-size: clamp(21px,3.25vw,36px); background: #fffcf7; box-shadow: 0 3px 0 #dccae8; }
+.hero-icons span:first-child { transform: rotate(-12deg); background: var(--mint); }
+.hero-icons span:last-child { transform: rotate(10deg); background: var(--peach); }
+h1 { font-size: clamp(1.9rem,5.3vw,3.4rem); line-height: 1.18; letter-spacing: .005em; margin: 0 0 7px; font-weight: 900; }
+h2 { font-size: 1.22rem; margin: 0 0 9px; }
+p { margin: 0 0 12px; }
+.intro { color: var(--muted); margin: 0; }
+.layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.45fr); gap: 15px; }
+.teacher-layout { grid-template-columns: minmax(0,1fr) minmax(0,2.4fr); }
+.rounds { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 16px; }
+.card { padding: clamp(16px,3vw,25px); background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); min-width: 0; }
+.clue { background: #f7f0ff; }
+.rounds > .card:first-child { background: #f6fff9; border-color: #bbdacc; box-shadow: 0 5px 0 #d9ebe1; }
+.rounds > .card:last-child { background: #fff5ea; border-color: #ecd0b7; box-shadow: 0 5px 0 #f0e0d0; }
+.step { color: var(--violet-deep); font-weight: 850; font-size: .9rem; margin-bottom: 7px; }
+.clue-text { font-size: clamp(1.08rem,2.15vw,1.45rem); font-weight: 730; }
+.note { color: var(--muted); font-size: .95rem; }
+.route,.buttons,.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.route { align-items: center; min-height: 59px; margin-bottom: 15px; padding: 8px; border: 1px dashed #ab90c5; border-radius: 15px; background: #fbf7ff; }
+.route strong,.route .tile { padding: 7px 10px; border-radius: 10px; background: var(--lavender); }
+.route.good .tile { color: var(--green); background: var(--mint); font-weight: 800; }
+.route .tile small { display: block; font-size: .82em; }
+.actions { margin-top: 12px; }
+button { appearance: none; border: 1px solid #ad95c9; border-radius: 13px; background: #f5edff; color: var(--ink); font: inherit; font-weight: 760; min-height: 48px; padding: 8px 13px; cursor: pointer; touch-action: manipulation; }
+button:hover:not(:disabled) { border-color: var(--violet); background: #ece0ff; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+button:disabled { opacity: .53; cursor: default; }
+button.primary,.teacher-tabs button[aria-pressed="true"] { background: var(--violet); color: #fff; border-color: var(--violet); }
+button.primary:hover:not(:disabled),.teacher-tabs button[aria-pressed="true"]:hover { background: var(--violet-deep); }
+.feedback { margin-top: 14px; }
+.score,.race-result { color: var(--green); font-weight: 850; }
+a { color: var(--violet-deep); }
+aside { margin-top: 14px; }
+.result ul { padding-left: 1.25em; }
+.map { display: grid; gap: 8px; margin: 12px 0 16px; }
+.tier { display: grid; grid-template-columns: 5em minmax(0,1fr); gap: 8px; align-items: start; }
+.tier-label { color: var(--muted); font-size: .875rem; font-weight: 720; padding-top: 11px; }
+.map button[aria-pressed="true"],.map .map-tile.active { background: var(--mint); color: var(--green); border-color: #8bbb9f; opacity: 1; }
+.map .map-tile { padding: 8px; border-radius: 10px; background: #f5eefb; border: 1px solid var(--line); }
+.map .inactive { color: var(--muted); }
+.career { margin-top: 16px; padding: 13px; background: #f7fcf8; border: 1px solid #c9e3d4; border-radius: 15px; }
+.career p { margin: 8px 0 0; }
+summary { cursor: pointer; font-weight: 750; min-height: 32px; }
+.person { font-size: clamp(1.55rem,3.5vw,2.35rem); line-height: 1.2; }
+.career-name { color: var(--green); font-weight: 800; }
+.person-photo { margin: 0 0 14px; }
+.person-photo img { display: block; width: 100%; height: clamp(135px,24vw,250px); object-fit: contain; background: #ecdefa; border-radius: 16px; }
+.person-photo figcaption { padding-top: 7px; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.person-photo figcaption span { display: block; margin-bottom: 3px; }
+.teacher-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.teacher-nav label { font-weight: 760; }
+.teacher-tabs button:last-child { margin-left: auto; }
+.education-board { position: relative; margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: white; }
+.education-board img { display: block; width: 100%; height: auto; }
+.board-cell { position: absolute; }
+.board-cell.inactive { background: rgba(255,255,255,.53); }
+.board-cell.active { z-index: 1; border: clamp(1px,.35vw,4px) solid #231645; box-shadow: inset 0 0 0 2px #fff; }
+.board-order { position: absolute; top: 3%; right: 5%; min-width: 1.25em; aspect-ratio: 1; display: grid; place-items: center; border-radius: 100%; font-size: clamp(.62rem,1.5vw,1rem); line-height: 1; background: #231645; color: white; font-weight: 850; box-shadow: 0 0 0 1px #fff; }
+form label { display: block; margin: 8px 0; font-weight: 690; }
+input,select { min-height: 46px; margin-top: 4px; background: #fff; color: var(--ink); border: 1px solid #ab95bd; border-radius: 11px; padding: 7px 10px; font: inherit; }
+input { display: block; width: 100%; }
+select { max-width: 100%; }
+form button { margin-top: 8px; }
+form [role="status"] { margin-top: 10px; color: var(--green); }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th,td { padding: 7px; border-bottom: 1px solid var(--line); }
+th { background: var(--lavender); }
+@media(max-width:720px) { .layout,.teacher-layout { grid-template-columns: 1fr; } }
+@media(max-width:435px) { .hero-icons span:nth-child(-n+2) { display: none; } .tier { grid-template-columns: 1fr; gap: 2px; } .tier-label { padding-top: 3px; } .teacher-tabs button:last-child { margin-left: 0; } }
+@media(prefers-reduced-motion:reduce) { .progress span { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">詩穎老師｜九年級輔導活動</span><span><strong id="clock" aria-label="剩餘時間"></strong> <span class="status" id="status"></span></span></header>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+<section class="hero" aria-labelledby="game-title">
+  <div><h1 id="game-title">名人的職前學制</h1><p class="intro">根據入學時間、課程和學位推理，拼出名人的升學路線。</p></div>
+  <div class="hero-icons" aria-hidden="true"><span>🧭</span><span>🎒</span><span>🧩</span></div>
+</section>
+<div id="screen"></div>
+</main>
+<script src="./firebase-config.js"></script>
+<script>
+let teacherAccess = false;
+let teacherToken = "";
+let careerChoices={},teacherSupplement={};
+const levels = [
+  ['高中階段',['普通型高中','綜合型高中','技術型高中']],
+  ['大專階段',['五專','二專','一般大學','科技大學','二技']],
+  ['研究所',['碩士班','博士班']],
+  ['職場',['就業']]
+];
+const questions = [
+  {name:'犬青（告五人）', hint:"第一站以共同學科為主。第二站是設有多種學系的綜合性大學，她選的是服裝設計。", bio:'她讀宜蘭高中，後來就讀實踐大學服裝設計學系。', route:['普通型高中','一般大學'], why:'宜蘭高中對應普通型高中，實踐大學對應一般大學。', source:'https://www.cheers.com.tw/article/article.action?id=5099364&page=3'},
+   {name:'婁峻碩（SHOU）', hint:'國中後，他先在花蓮讀以共同學科為主的學校，當時就開始玩團。接著到一所綜合性大學，學習國際經營與貿易。', bio:'他就讀花蓮海星高中，之後從東吳大學國際經營與貿易學系畢業。', route:['普通型高中','一般大學'], details:['花蓮海星高中','東吳大學國貿系'], why:'海星高中對應普通型高中，東吳大學對應一般大學。他也曾分享，發專輯時用到大學學過的企劃與行銷。', source:'https://www.cna.com.tw/postwrite/chi/365653'},
+   {name:'千千（千千進食中）', hint:"國中畢業後，她直接讀護理，完成五年的專科課程。接著，她用兩年繼續讀護理，取得學士學位。", bio:'她先讀崇仁醫護管理專科學校五專部護理科，後來到中臺科技大學護理系讀兩年制學士班。', route:['五專','二技'], details:['崇仁護專護理科','中臺科大護理系'], why:'「五專部」指出第一段學制，「兩年制學士班」指出第二段是二技。千千後來曾任護理師，再轉為全職美食創作者。', source:'https://zh.wikipedia.org/wiki/%E5%8D%83%E5%8D%83', secondary:'https://www.businesstoday.com.tw/article/category/154769/post/201911280019/'},
+  {name:'蔡依林', hint:"國中後，她選擇以共同學科為主的學校。接著，她到綜合性大學念英文系。", bio:'她讀景美女中，後來就讀輔仁大學英文系。', route:['普通型高中','一般大學'], why:'景美女中對應普通型高中，輔仁大學對應一般大學。', source:'https://news.tvbs.com.tw/entertainment/2626345'},
+  {name:'戴資穎', hint:"國中後，她在以共同學科為主的學校就讀體育班。接著到一所市立大學念球類運動學系。", bio:'她讀高雄中學體育班，後來就讀臺北市立大學球類運動學系。', route:['普通型高中','一般大學'], details:['體育班','球類運動學系'], why:'體育班標在普通型高中這一格，臺北市立大學對應一般大學。', source:'https://www.cna.com.tw/news/ahel/201703130040.aspx'},
+  {name:'周杰倫', hint:"國中後，他在高中部的音樂班就讀。請判斷這個班所屬的學制。", bio:'國中後，他就讀淡江中學高中部音樂班。', route:['普通型高中'], details:['音樂班'], why:'音樂班是他在高中階段就讀的班別，放在高中這一格。', source:'https://www.tksh.ntpc.edu.tw/nss/main/freeze/5abf2d62aa93092cee58ceb4/py4IyrD3222/5f5348dd78bac96e921169c8'},
+  {name:'阿滴', hint:"先到綜合性大學念英文系，再進修英語教學。他取得的第二個學位介於學士和博士之間。", bio:'他就讀輔仁大學英文系，後來取得同校英語教學相關碩士。本題從有提供線索的大學階段開始。', route:['一般大學','碩士班'], why:'英文系是大學就讀的系，後面的碩士學位對應碩士班。', source:'https://oldnrjh.kl.edu.tw/index/file/765/%E7%B6%9C%E5%90%88-%E9%98%BF%E6%BB%B4%EF%BC%9A%E7%82%BA%E4%BA%86%E8%B3%BA%E9%8C%A2%E7%95%B6YouTuber%EF%BC%8C%E4%BD%A0%E6%9C%83%E5%A4%B1%E6%9C%9B.pdf#page=4', partial:true},
+  {name:'蔡英文', hint:'國中後，她就讀以共同學科為主的學校，接著在一所綜合性大學念法律。出國後，她先取得法學的第一個研究所學位，再完成更高階的法學研究學位。', bio:'她就讀臺北市立中山女高，取得國立臺灣大學法律系學士、美國康乃爾大學法學碩士，以及英國倫敦政治經濟學院法學博士。', route:['普通型高中','一般大學','碩士班','博士班'], details:['中山女高','臺大法律系','康乃爾大學','倫敦政治經濟學院'], why:'中山女高對應普通型高中，臺大法律系是一般大學的學系。後兩站要看取得的學位，依序是碩士和博士。', source:'https://www.president.gov.tw/Page/705', secondary:'https://www.president.gov.tw/NEWS/20473'},
+  {name:'陳傑憲', hint:"國中畢業後，他先在臺灣就讀設有普通科的高中，後來到日本念高中。請找出他在臺灣先走的那一格。", bio:'國中畢業後，他短暫就讀三民高中，後來轉到日本岡山縣共生高中。本題找出他國中畢業後在臺灣先走的學制。', route:['普通型高中'], details:['之後轉往日本高中'], why:'兩段都在高中階段。日本高中在本題以文字補充。', source:'https://www.businesstoday.com.tw/article/category/183027/post/202411260046/'},
+  {name:'林柏宏', hint:'國中畢業後，他到一所以共同學科為主的學校就讀，高中時選了理組。接著，他到一所也培育教師的大學讀化學系。', bio:'他就讀臺北市立松山高中，後來讀國立臺灣師範大學化學系。', route:['普通型高中','一般大學'], details:['松山高中','臺師大化學系'], why:'高中理組是選課方向，這一站對應普通型高中。臺師大化學系對應一般大學。林柏宏後來以《六弄咖啡館》獲得金馬獎最佳男配角。', source:'https://pr.ntnu.edu.tw/ntnunews/index.php?id=16386&mode=data', secondary:'https://www.nownews.com/news/1944843'},
+  {name:'吳寶春', hint:"國中畢業後，他先跟著師傅學做麵包，進入職場。多年後，他到新加坡進修，取得介於學士和博士之間的學位。", bio:'他國中畢業後先學做麵包、進入職場，後來取得新加坡國立大學的 EMBA 碩士學位。', route:['就業','碩士班'], details:['學藝、工作','在職進修'], why:'依發生順序，先走就業，再補上他後來的碩士進修。', source:'https://www.cna.com.tw/news/firstnews/201607135011.aspx', secondary:'https://news.pts.org.tw/article/235919'},
+  {name:'林依晨', hint:"國中後，她先讀以共同學科為主的學校，再到綜合性大學念韓文系。赴英進修表演時，她取得介於學士和博士之間的學位。", bio:'她讀明倫高中，接著念政大韓文系，後來赴英進修螢幕表演碩士。', route:['普通型高中','一般大學','碩士班'], why:'韓文系是大學階段，螢幕表演是她後來進修的碩士方向。', source:'https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BE%9D%E6%99%A8'}
+];
+const photos = {
+  "婁峻碩（SHOU）": {
+    "file": "shou",
+    "alt": "婁峻碩",
+    "artist": "SET News",
+    "license": "by/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:ShouLou.png"
+  },
+  "千千（千千進食中）": {
+    "file": "chien",
+    "alt": "千千",
+    "artist": "千千進食中",
+    "license": "by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2019_%E5%8D%83%E5%8D%83.png"
+  },
+  "犬青（告五人）": {
+    "file": "accusefive",
+    "alt": "告五人合照，犬青在中間",
+    "artist": "臺北市政府觀光傳播局",
+    "license": "by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%E5%91%8A%E4%BA%94%E4%BA%BA%E5%87%BA%E5%B8%AD2022_%E8%87%BA%E5%8C%97%E6%9C%80High%E6%96%B0%E5%B9%B4%E5%9F%8E%E8%A8%98%E8%80%85%E6%9C%83_%28cropped%29.jpg"
+  },
+  "蔡依林": {
+    "file": "jolin",
+    "alt": "蔡依林",
+    "artist": "Алый Король",
+    "license": "by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%E8%94%A1%E4%BE%9D%E6%9E%97%E5%87%BA%E5%B8%AD%E7%8E%8B%E5%9B%BD%E5%A4%A7%E5%B8%9D%E5%85%A8%E7%90%83%E5%B7%A1%E5%9B%9E%E8%B5%9B%E7%8E%B0%E5%9C%BA_cropped_%28cropped%29.jpg"
+  },
+  "戴資穎": {
+    "file": "tai",
+    "alt": "戴資穎",
+    "artist": "總統府",
+    "license": "by/2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Tai_Tzu-ying_in_2024.jpg"
+  },
+  "周杰倫": {
+    "file": "jay",
+    "alt": "周杰倫",
+    "artist": "娛樂星聞",
+    "license": "by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%E5%91%A8%E6%9D%B0%E5%80%AB_Jay_Chou_in_2026.jpg"
+  },
+  "阿滴": {
+    "file": "ray",
+    "alt": "阿滴",
+    "artist": "WebTVAsiaTaiwan",
+    "license": "by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:WebTVAsia%E3%80%90BIG_SHOT%E7%B6%B2%E8%B7%AF%E7%B4%85%E4%BA%BA%E8%AA%8C%E3%80%91%E5%B0%88%E8%A8%AA_x_%E9%98%BF%E6%BB%B4%E8%8B%B1%E6%96%87_02.png"
+  },
+  "蔡英文": {
+    "file": "tsai",
+    "alt": "蔡英文",
+    "artist": "中華民國總統府",
+    "license": "政府網站資料開放宣告",
+    "licenseUrl": "https://english.president.gov.tw/Page/18",
+    "url": "https://commons.wikimedia.org/wiki/File:Tsai_Ing-wen_2016_MOFA_Portrait.png"
+  },
+  "陳傑憲": {
+    "file": "chen",
+    "alt": "陳傑憲",
+    "artist": "中華民國總統府",
+    "license": "by/2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2024.11.26_%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E4%B8%96%E7%95%8C%E6%A3%92%E7%90%8312%E5%BC%B7%E8%B3%BD%E4%BB%A3%E8%A1%A8%E9%9A%8A%E3%80%8D_%2854165913678%29_%28cropped%29.jpg"
+  },
+  "林依晨": {
+    "file": "ariel",
+    "alt": "林依晨",
+    "artist": "Hsuzy",
+    "license": "by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20240418-ArielLin.jpg"
+  },
+  "吳寶春": {
+    "file": "wu",
+    "alt": "吳寶春",
+    "artist": "小興 蠟筆、Luuva",
+    "license": "by-sa/2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Wu_Pao-chun.jpg"
+  },
+  "林柏宏": {
+    "file": "austin",
+    "alt": "林柏宏",
+    "artist": "ELLE TAIWAN",
+    "license": "by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Lin_Bo_Hong_201116.jpg"
+  }
+};
+function portraitMarkup(name) {
+  const photo = photos[name];
+  if (!photo) return '';
+  const license = photo.licenseUrl ? photo.license : 'CC ' + photo.license.replace('/', ' ').toUpperCase();
+  const licenseUrl = photo.licenseUrl || `https://creativecommons.org/licenses/${photo.license}/`;
+  return `<figure class="person-photo">
+    <img src="photos/${photo.file}.webp" alt="${photo.alt}" decoding="async">
+    <figcaption><span>${photo.alt} · ${photo.artist}</span><a href="${photo.url}" target="_blank" rel="noopener noreferrer">原圖</a> · <a href="${licenseUrl}" target="_blank" rel="noopener noreferrer">${license}</a> · 縮放</figcaption>
+  </figure>`;
+}
+const profiles = [
+  ['告五人主唱','服裝設計','服裝造型、布料選擇、服裝製作','舞台服裝造型、服裝設計','找課表上的服裝製作課，看看學生如何完成一套服裝。'],
+  ['饒舌歌手','國際貿易與行銷','市場分析、行銷與跨國商務','品牌行銷、國貿業務、活動企劃','想一想，你會怎麼向沒聽過這位歌手的人介紹他的新專輯？'],
+  ['美食創作者、曾任護理師','護理','基本照護、病人溝通與臨床實習','護理照護與衛生教育','找五專護理科的課程與實習介紹。'],
+  ['歌手','外語應用','閱讀、口語表達與跨文化溝通','外語內容編輯、國際交流','比較歌手在訪談和國際演出時需要哪些語言能力。'],
+  ['羽球選手','運動生涯','專項訓練、體能和運動科學','選手、教練、運動防護','比較體育班的訓練項目與上課安排。'],
+  ['歌手與音樂創作者','音樂製作','演奏、作曲、編曲和錄音','表演者、編曲者、錄音工作者','試著為一段旋律選配樂器。'],
+  ['YouTuber','外語與影音','英語表達、腳本、拍攝與字幕','教學內容創作、剪輯、字幕製作','試寫一段 30 秒的雙語影片腳本。'],
+  ['前總統','法律與公共事務','閱讀法條、分析案例、論證與協商','法律研究、政策分析、公共行政','選一項校園公共議題，試著整理不同立場與支持理由。'],
+  ['棒球選手','運動產業','專項訓練、團隊合作與賽事分析','球員、球探、賽事轉播','看一場比賽，記下球員以外的三種工作。'],
+  ['演員','化學與影視表演','化學系會做實驗、記錄現象與分析結果；表演會練習讀劇本與揣摩角色','實驗室研究、演員、影視製作','如果你同時對科學和表演有興趣，會想先試做一個實驗，還是參加一次戲劇排練？'],
+  ['麵包師傅','餐旅與烘焙','秤料、發酵、烘烤與成本估算','烘焙師、門市經營','查一門烘焙實作課，看看第一個作品會做什麼。'],
+  ['演員','影視表演','角色分析、聲音肢體及鏡頭表演','演員、編劇、幕後製作','把同一句臺詞用兩種情緒說出來。']
+];
+questions.forEach((question,i)=>{question.profile=profiles[i];});
+const questionOrder = [0,1,2,3,5,6,4,7,8,9,10,11];
+
+let teacherPosition = 0;
+let teacherPane = 'intro';
+const teacherPanes = [['intro','人物介紹'],['rooms','建立班級'],['grades','查詢班級成績']];
+function selectTeacherPane(pane) {
+  teacherPane = pane;
+  screen.querySelectorAll('[data-teacher-pane]').forEach(section=>{
+    section.hidden = section.dataset.teacherPane !== pane;
+  });
+  screen.querySelectorAll('[data-teacher-tab]').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.teacherTab === pane));
+  });
+}
+const screen = document.querySelector('#screen');
+let mode = teacherAccess ? 'teacher' : 'menu', index = 0, score = 0, selected = [], history = [];
+function routeMarkup(route, details = [], correct = false, start = '國中畢業') {
+  return `<div class="route ${correct ? 'good' : ''}"><strong>${start}</strong>${route.map((tile,i)=>`<span aria-hidden="true">→</span><span class="tile">${tile}${details[i] ? `<small>${details[i]}</small>` : ''}</span>`).join('')}${route.length ? '' : '<span class="note">點選地圖上的學制</span>'}</div>`;
+}
+const boardCells = {
+  '博士班':[117,36,933,99],
+  '碩士班':[117,99,933,160],
+  '一般大學':[117,160,293,370],
+  '科技大學':[293,160,468,370],
+  '二技':[468,160,704,267],
+  '二專':[468,267,577,370],
+  '五專':[577,267,704,493],
+  '七年制學校':[704,160,822,493],
+  '軍官學校':[822,160,933,370],
+  '中正預校':[822,370,933,493],
+  '普通型高中':[117,370,231,493],
+  '綜合型高中':[231,370,355,493],
+  '技術型高中':[355,370,577,493],
+  '就業':[933,36,1045,493]
+};
+function teacherBoardMarkup(route) {
+  const markers = Object.entries(boardCells).map(([label,[left,top,right,bottom]])=>{
+    const step = route.indexOf(label)+1;
+    const position = `left:${left/1106*100}%;top:${top/641*100}%;width:${(right-left)/1106*100}%;height:${(bottom-top)/641*100}%`;
+    return `<span class="board-cell ${step?'active':'inactive'}" style="${position}">${step?`<span class="board-order">${step}</span>`:''}</span>`;
+  }).join('');
+  return `<figure class="education-board"><img src="education-map.png" width="1106" height="641" alt="升學拼圖。這位人物的路線依序是 ${route.join('、')}。"><div aria-hidden="true">${markers}</div></figure>`;
+}
+function mapMarkup(route, limit, interactive) {
+  return `<div class="map" aria-label="升學地圖">${levels.map(([label,tiles])=>`<div class="tier"><span class="tier-label">${label}</span><div class="buttons">${tiles.map(tile=>{
+    const position = route.indexOf(tile);
+    const name = position < 0 ? tile : `${position+1}. ${tile}`;
+    return interactive
+      ? `<button data-tile="${tile}" aria-pressed="${position>=0}" ${position>=0 || route.length===limit ? 'disabled' : ''}>${name}</button>`
+      : `<span class="map-tile ${position>=0 ? 'active' : 'inactive'}">${name}</span>`;
+  }).join('')}</div></div>`).join('')}</div>`;
+}
+function render(focus = '') {
+  document.querySelector('#status').textContent = ['route','answer','result'].includes(mode) ? `${Math.min(index+1,questionOrder.length)}／${questionOrder.length} 題 · ${score} 分` : '';
+  document.querySelector('#progress').style.width = `${['route','answer','result'].includes(mode) ? history.length/questionOrder.length*100 : 0}%`;
+  if (mode === 'menu') {
+    screen.innerHTML = `<div class="rounds"><section class="card"><h2>學生作答</h2><p>共 12 題。先加入場次，等老師開始後，全班一起倒數 8 分鐘。</p><p class="note">完賽第 1–5 名 ＋3 分，6–10 名 ＋2 分，11 名起 ＋1 分。</p><form data-form="start"><label>班級<input name="className" inputmode="numeric" pattern="[1-9][0-9]{2}" maxlength="3" required placeholder="例如 901"></label><label>座號<input name="seat" type="number" min="1" max="40" required></label><button class="primary" type="submit">加入場次</button><p role="status"></p></form></section><section class="card"><h2>教師登入</h2><form data-form="login"><label>教師電子郵件<input name="email" type="email" autocomplete="username" required></label><label>教師密碼<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label><button type="submit">登入教師頁面</button><p role="status"></p></form></section></div>`;
+  } else if (mode === 'teacher' && teacherAccess) {
+    const id = questionOrder[teacherPosition];
+    const q = questions[id];
+    const [role] = q.profile;
+    const start = q.partial ? '題目已知起點' : '國中畢業';
+    const savedPanels = ['rooms','grades'].map(pane=>screen.querySelector(`[data-teacher-pane="${pane}"]`));
+    const classField = '<label>班級<input name="className" inputmode="numeric" pattern="[1-9][0-9]{2}" maxlength="3" required placeholder="例如 901"></label>';
+    screen.innerHTML = `<nav class="card teacher-nav teacher-tabs" aria-label="教師功能">${teacherPanes.map(([pane,label])=>`<button type="button" data-teacher-tab="${pane}" aria-pressed="false">${label}</button>`).join('')}<button data-action="menu">回首頁</button></nav>
+    <section class="card" data-teacher-pane="rooms"><h2>建立班級</h2><p class="note">建立後，學生輸入班級、座號即可加入。確認就緒後按「開始計時」。</p><form data-form="room">${classField}<button type="submit">建立場次</button> <button type="submit" class="primary" data-command="begin">開始計時</button><p role="status"></p></form></section>
+    <section class="card" data-teacher-pane="grades"><h2>查詢班級成績</h2><p class="note">依班級查詢最近一場的作答和完賽排名。</p><form data-form="results">${classField}<button type="submit" class="primary">查詢／更新成績</button><p role="status"></p></form><div id="teacher-results" aria-live="polite"></div></section>
+    <div data-teacher-pane="intro"><section class="card teacher-nav"><label for="teacher-person">選擇要介紹的人物</label><select id="teacher-person">${questionOrder.map((person,i)=>`<option value="${i}" ${i===teacherPosition?'selected':''}>${i+1}. ${questions[person].name}</option>`).join('')}</select><button data-action="teacher-prev" ${teacherPosition===0?'disabled':''}>上一位</button><button data-action="teacher-next" ${teacherPosition===questionOrder.length-1?'disabled':''}>下一位</button></section>
+    <div class="layout teacher-layout"><section class="card clue"><p class="step">教師介紹</p><h2 class="person" id="phase" tabindex="-1">${q.name}</h2><p class="career-name">${role}</p>${portraitMarkup(q.name)}<p class="step">求學經歷</p><p class="clue-text">${q.bio}</p></section>
+    <section class="card"><h2>升學進路</h2>${teacherBoardMarkup(q.route)}${routeMarkup(q.route,q.details,true,start)}<section class="career"><h2>職涯選擇</h2><p>${careerChoices[q.name]}</p></section>${teacherSupplement[q.name] || ""}<aside><a href="${q.source}" target="_blank" rel="noopener noreferrer">資料來源</a>${q.secondary?`　<a href="${q.secondary}" target="_blank" rel="noopener noreferrer">延伸資料</a>`:''}</aside></section></div></div>`;
+    savedPanels.forEach(panel=>{
+      if(panel)screen.querySelector(`[data-teacher-pane="${panel.dataset.teacherPane}"]`).replaceWith(panel);
+    });
+    selectTeacherPane(teacherPane);
+  } else if (mode === 'waiting') {
+    screen.innerHTML = `<section class="card"><h2 id="phase" tabindex="-1">已加入場次</h2><p id="waiting-status" role="status">請等老師開始計時，網頁會自動開啟第 1 題。</p></section>`;
+  } else if (['expired','send','retry'].includes(mode)) {
+    screen.innerHTML = `<section class="card"><h2 id="phase" tabindex="-1">${mode==='expired'?'作答時間到':mode==='send'?'正在交卷':'交卷未完成'}</h2><p role="status">${mode==='expired'?'8 分鐘已到，這次未列入完賽排名。':mode==='retry'?'請確認連線後重試。':'請稍候。'}</p>${mode==='retry'?'<button data-action="retry">重試交卷</button>':mode==='expired'?'<button data-action="menu">回首頁</button>':''}</section>`;
+  } else if (mode === 'result') {
+    screen.innerHTML = `<section class="card result"><h2 id="phase" tabindex="-1">挑戰完成 · ${score}／${questionOrder.length*2} 分</h2><p class="race-result">第 ${result.rank} 名 · 名次加分 ＋${result.bonus} · 總分 ${result.score+result.bonus} 分</p><ul>${questionOrder.map((id,i)=>{const q=questions[id];return `<li><details><summary>${q.name} · ${history[i]?'答對':'可再複習'}</summary><p>${q.bio}</p>${routeMarkup(q.route,q.details,true,q.partial?'題目已知起點':'國中畢業')}</details></li>`;}).join('')}</ul><div class="actions"><button data-action="menu">返回選單</button></div></section>`;
+  } else {
+    const q = questions[questionOrder[index]];
+    const [role,career,study,jobs,explore] = q.profile;
+    const start = q.partial ? '題目已知起點' : '國中畢業';
+    const answered = mode === 'answer';
+    const content = answered
+      ? `<h2 id="phase" tabindex="-1">路線解答 <span class="score">＋${history[index]?2:0} 分</span></h2>${routeMarkup(q.route,q.details,true,start)}<details open><summary>查看升學地圖</summary>${mapMarkup(q.route,0,false)}</details><p class="feedback">${q.why}</p><details class="career"><summary>認識${career}</summary><p><b>會學什麼</b>　${study}</p><p><b>相關工作</b>　${jobs}</p><p><b>可以怎麼探索</b>　${explore}</p></details><div class="actions"><button class="primary" data-action="next">${index+1===questionOrder.length?'看成績':'下一題'}</button></div><aside><a href="${q.source}" target="_blank" rel="noopener noreferrer">求學資料來源</a>${q.secondary?`　<a href="${q.secondary}" target="_blank" rel="noopener noreferrer">職涯經歷</a>`:''}</aside>`
+      : `<h2 id="phase" tabindex="-1">這位名人走過哪些格子？</h2><p class="note">依先後順序點 ${q.route.length} 格。答對整條路線得 2 分。</p>${routeMarkup(selected,[],false,start)}${mapMarkup(selected,q.route.length,true)}<div class="actions"><button data-action="undo" ${selected.length?'':'disabled'}>退回一格</button><button class="primary" data-action="submit" ${selected.length===q.route.length?'':'disabled'}>確認路線</button></div>`;
+    screen.innerHTML = `<div class="layout"><section class="card clue"><p class="step">這一題的人物</p><h2 class="person">${q.name}</h2><p class="career-name">${role}</p>${portraitMarkup(q.name)}<p class="step">${answered ? "完整求學經歷" : "推理線索"}</p><p class="clue-text">${answered ? q.bio : q.hint}</p></section><section class="card" aria-label="學制作答區">${content}</section></div>`;
+  }
+  if (focus) {
+    const target = screen.querySelector(focus);
+    if (target && !target.disabled) target.focus({preventScroll:true});
+  }
+}
+screen.addEventListener('change', event => {
+  if (event.target.id !== 'teacher-person') return;
+  teacherPosition = Number(event.target.value);
+  render('#teacher-person');
+});
+screen.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled || button.type==='submit' && button.form) return;
+  if (button.dataset.teacherTab && mode==='teacher') {
+    selectTeacherPane(button.dataset.teacherTab);
+    return;
+  }
+  if (active() && Date.now()+attempt.offset>=attempt.deadline) { refreshClock(); return; }
+  if (button.dataset.tile) {
+    const route = selected;
+    const limit = questions[questionOrder[index]].route.length;
+    if (route.includes(button.dataset.tile) || route.length >= limit) return;
+    route.push(button.dataset.tile);
+    const complete = mode === 'route' && route.length === questions[questionOrder[index]].route.length;
+    render(complete ? '[data-action="submit"]' : '[data-tile]:not(:disabled)');
+    return;
+  } else {
+    switch (button.dataset.action) {
+      case 'retry':
+        finish();
+        return;
+      case 'teacher-prev':
+      case 'teacher-next':
+        teacherPosition += button.dataset.action === 'teacher-prev' ? -1 : 1;
+        break;
+      case 'undo': {
+        const route = selected;
+        route.pop();
+        render(route.length ? '[data-action="undo"]' : '[data-tile]');
+        return;
+      }
+      case 'submit': {
+        const q = questions[questionOrder[index]];
+        const correct = q.route.every((tile,i)=>tile===selected[i]);
+        answers[index]=[...selected];
+        history.push(correct);
+        score += correct ? 2 : 0;
+        mode = 'answer';
+        if(index===questionOrder.length-1){finish();return;}
+        saveAttempt();
+        break;
+      }
+      case 'next':
+        index++;
+        selected = [];
+        mode = 'route';
+        saveAttempt();
+        break;
+      case 'menu':
+        if(teacherAccess){teacherAccess=false;teacherToken='';careerChoices={};teacherSupplement={};mode='menu';render();return;}
+        mode='menu';attempt=null;sessionStorage.removeItem('idol-race');
+        refreshClock();render();
+        return;
+    }
+  }
+  render('#phase');
+});
+let attempt, result, answers=[], busy=false;
+const active=()=>['route','answer'].includes(mode);
+async function api(path,body){
+ const {apiBase}=window.quizConfig;
+ const headers={'Content-Type':'application/json'};
+ if(path.startsWith('teacher/')&&teacherToken)headers.Authorization='Bearer '+teacherToken;
+ const response=await fetch(apiBase.replace(/\/$/,'')+'/'+path,{method:'POST',headers,body:JSON.stringify(body)});
+ const data=await response.json();
+ if(!response.ok) throw Object.assign(new Error(data.error),{status:response.status});
+ return data;
+}
+function refreshClock(){
+ const clock=document.querySelector('#clock');
+ if(!active() || !attempt){clock.textContent='';return;}
+ const left=Math.max(0,Math.ceil((attempt.deadline-Date.now()-attempt.offset)/1000));
+ clock.textContent=String(Math.floor(left/60))+':'+String(left%60).padStart(2,'0');
+ if(!left){mode='expired';saveAttempt();render('#phase');}
+}
+function saveAttempt(){
+ sessionStorage.setItem('idol-race',JSON.stringify({attempt,answers,result,mode,index,score,history}));
+}
+async function finish(){
+ if(busy)return;
+ busy=true;mode='send';saveAttempt();render('#phase');
+ try{
+  result=await api('finish',{token:attempt.token,answers});
+  score=result.score;mode='result';
+ }catch(err){mode=err.status===410?'expired':'retry';}
+ finally{busy=false;saveAttempt();render('#phase');}
+}
+screen.addEventListener('submit',async event=>{
+ const form=event.target, kind=form.dataset.form;
+ if(!kind)return;
+ event.preventDefault();
+ const input=Object.fromEntries(new FormData(form));
+ const button=event.submitter || form.querySelector('button'), status=form.querySelector('[role="status"]');
+ button.disabled=true;status.textContent='';
+ try{
+  if(kind==='login'){
+   const {apiKey}=window.quizConfig;
+   const auth=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(apiKey),{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({email:input.email,password:input.password,returnSecureToken:true})
+   });
+   if(!auth.ok)throw Object.assign(new Error('教師帳號或密碼無法登入，請確認 Firebase 設定'),{status:401});
+   teacherToken=(await auth.json()).idToken;
+   try{({careerChoices,teacherSupplement}=await api('teacher/intro',{}));}
+   catch(err){teacherToken='';throw err;}
+   teacherAccess=true;mode='teacher';render('#teacher-person');return;
+  }
+  if(kind==='start'){
+   const data=await api('start',{className:input.className,seat:Number(input.seat)});
+   attempt={...data,offset:data.now-Date.now()};result=null;answers=[];history=[];selected=[];index=score=0;mode=data.deadline===null?'waiting':'route';
+   saveAttempt();render('#phase');refreshClock();return;
+  }
+  const className=input.className.trim();
+  if(kind==='room'){
+   if(button.dataset.command==='begin'){
+    const state=await api('teacher/begin',{className});
+    status.textContent=className+' 班已開始 · 截止 '+new Date(state.deadline).toLocaleTimeString('zh-TW');
+   }else{
+    const room=await api('teacher/room',{className});
+    status.textContent=room.className+' 班 · '+(room.started?'作答中':'開放加入，等待開始計時');
+   }
+   const gradesField=screen.querySelector('[data-form="results"] input');
+   if(!gradesField.value)gradesField.value=className;
+   return;
+  }
+  const data=await api('teacher/results',{className});
+  status.textContent=data.deadline===null?'等待開始':Date.now()<data.deadline?'作答中':'已截止';
+  const rows=data.results.map(r=>'<tr><td>'+r.seat+'</td><td>'+(r.rank??'未交卷')+'</td><td>'+(r.score??'—')+'</td><td>'+(r.rank===null?'—':'＋'+r.bonus)+'</td><td>'+(r.rank===null?'—':r.score+r.bonus)+'</td></tr>').join('');
+  screen.querySelector('#teacher-results').innerHTML='<p>'+data.className+' 班</p><table><thead><tr><th>座號</th><th>名次</th><th>答題</th><th>加分</th><th>總分</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ }catch(err){status.textContent=err.status?err.message:'連線失敗，請重試。';}
+ finally{button.disabled=false;}
+});
+if(!teacherAccess){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem('idol-race'));
+  if(saved?.attempt){
+   ({attempt,answers,result,mode,index,score,history}=saved);
+   if(mode==='send')mode='retry';
+   if(mode==='own')mode='result';
+   if(active()&&!attempt.deadline)mode='waiting';
+  }
+ }catch{}
+}
+let checkingStart=false;
+async function checkStart(){
+ if(mode!=='waiting'||checkingStart)return;
+ checkingStart=true;
+ try{
+  const state=await api('state',{token:attempt.token});
+  if(state.deadline!==null){
+   attempt.deadline=state.deadline;attempt.offset=state.now-Date.now();mode='route';
+   saveAttempt();render('#phase');refreshClock();
+  }
+ }catch(err){
+  if(err.status===410||err.status===404){mode='expired';saveAttempt();render('#phase');}
+  else {
+   const status=document.querySelector('#waiting-status');
+   if(status)status.textContent='暫時連不上，正在重新確認老師是否已開始。';
+  }
+ }finally{checkingStart=false;}
+}
+render();
+refreshClock();
+checkStart();
+setInterval(refreshClock,250);
+setInterval(checkStart,1500);
+</script>
+</body>
+</html>
