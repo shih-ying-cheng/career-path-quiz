@@ -137,8 +137,7 @@ th { background: var(--lavender); }
 <script src="./firebase-config.js"></script>
 <script>
 let teacherAccess = false;
-let teacherToken = "";
-let careerChoices={},teacherSupplement={};
+const {careerChoices,teacherSupplement}={"careerChoices":{"犬青（告五人）":"她曾就讀服裝設計，後來走向音樂，成為告五人的主唱。服裝設計是她就讀的領域，樂團演出則是她後來的工作。","婁峻碩（SHOU）":"他在高中開始玩團，大學讀國貿，後來成為饒舌歌手。他也曾分享，製作和發行專輯時用到了大學學過的企劃與行銷。","千千（千千進食中）":"她完成護理相關進修後曾任護理師。起初一邊工作、一邊拍美食影片，後來轉為全職美食創作者。","蔡依林":"她高中時開始參加歌唱比賽，大學選讀英文系，後來持續以歌手身分發展。英文是她在大學選讀的領域，表演則成了她的職業。","周杰倫":"他在高中音樂班接受音樂訓練，後來走向流行音樂創作與演唱。他的工作包括作曲、製作和登台表演。","阿滴":"他在大學和研究所學英文與英語教學，後來把英語教學做成 YouTube 影片，成為內容創作者。","戴資穎":"她從高中體育班走到大學的球類運動學系，持續接受羽球訓練，後來以羽球選手身分參加國際賽事。","蔡英文":"她在大學與研究所攻讀法律，回臺後曾任教並擔任經貿談判顧問，之後投入公共事務，後來擔任總統。","陳傑憲":"他在臺灣和日本的高中階段持續打棒球，之後走向職業棒球。赴日就學是他高中階段累積棒球經驗的一段。","林柏宏":"他在大學讀化學，從歌唱選秀開始接觸演藝工作，後來轉向影視表演，並以《六弄咖啡館》獲金馬獎最佳男配角。","吳寶春":"他國中畢業後先到職場學做麵包，後來成為烘焙師傅。累積工作與經營經驗後，他再赴新加坡進修，取得 EMBA 碩士學位。","林依晨":"她大學念韓文，也在大學期間開始演出。後來赴英進修螢幕表演，讓進修方向和演員工作接在一起。"},"teacherSupplement":{"吳寶春":"<section class=\"career\" aria-label=\"國中畢業先工作，之後怎麼升學\">\n    <h2>先就業，後進修</h2>\n    <p><b>吳寶春的個人進路</b>　國中畢業後先學做麵包並進入職場，多年後依新加坡國立大學的招生資格入學，取得 EMBA 碩士學位。</p>\n    <h2>在臺灣，先工作後怎麼補學歷？</h2>\n    <ul>\n      <li><b>想取得高中或高職畢業證書</b>　可考慮就讀高中或高職進修部，完成畢業要求後再升學。</li>\n      <li><b>想取得高中程度的同等學力</b>　符合資格者可參加自學進修學力鑑定。通過後可持學力鑑定證書依規定報考大學。</li>\n      <li><b>想一邊工作一邊往學士前進</b>　年滿 18 歲可報空中大學選修生。修滿 40 學分且及格後，可依規定報名全修生，再完成學位要求。</li>\n    </ul>\n    <h2>可以直接報考碩士嗎？</h2>\n    <p>通常須有學士學位或符合碩士班同等學力。若符合規定的技術士證照及相關年資，或符合專業卓越成就的審議條件，可能取得報考資格。仍須看各校系當年度簡章，並通過招生程序。</p>\n    <aside><a href=\"https://edu.law.moe.gov.tw/LawContent.aspx?id=FL008644\" target=\"_blank\" rel=\"noopener noreferrer\">大學同等學力規定</a> · <a href=\"https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002228\" target=\"_blank\" rel=\"noopener noreferrer\">專業卓越成就審議</a> · <a href=\"https://edu.law.moe.gov.tw/LawContent.aspx?id=FL008625\" target=\"_blank\" rel=\"noopener noreferrer\">空中大學設置條例</a></aside>\n  </section>"}};
 const levels = [
   ['高中階段',['普通型高中','綜合型高中','技術型高中']],
   ['大專階段',['五專','二專','一般大學','科技大學','二技']],
@@ -350,7 +349,7 @@ function render(focus = '') {
   } else if (['expired','send','retry'].includes(mode)) {
     screen.innerHTML = `<section class="card"><h2 id="phase" tabindex="-1">${mode==='expired'?'作答時間到':mode==='send'?'正在交卷':'交卷未完成'}</h2><p role="status">${mode==='expired'?'8 分鐘已到，這次未列入完賽排名。':mode==='retry'?'請確認連線後重試。':'請稍候。'}</p>${mode==='retry'?'<button data-action="retry">重試交卷</button>':mode==='expired'?'<button data-action="menu">回首頁</button>':''}</section>`;
   } else if (mode === 'result') {
-    screen.innerHTML = `<section class="card result"><h2 id="phase" tabindex="-1">挑戰完成 · ${score}／${questionOrder.length*2} 分</h2><p class="race-result">第 ${result.rank} 名 · 名次加分 ＋${result.bonus} · 總分 ${result.score+result.bonus} 分</p><ul>${questionOrder.map((id,i)=>{const q=questions[id];return `<li><details><summary>${q.name} · ${history[i]?'答對':'可再複習'}</summary><p>${q.bio}</p>${routeMarkup(q.route,q.details,true,q.partial?'題目已知起點':'國中畢業')}</details></li>`;}).join('')}</ul><div class="actions"><button data-action="menu">返回選單</button></div></section>`;
+    screen.innerHTML = `<section class="card result"><h2 id="phase" tabindex="-1">挑戰完成 · ${score}／${questionOrder.length*2} 分</h2><p class="race-result">已交卷。名次與加分由老師查詢。</p><ul>${questionOrder.map((id,i)=>{const q=questions[id];return `<li><details><summary>${q.name} · ${history[i]?'答對':'可再複習'}</summary><p>${q.bio}</p>${routeMarkup(q.route,q.details,true,q.partial?'題目已知起點':'國中畢業')}</details></li>`;}).join('')}</ul><div class="actions"><button data-action="menu">返回選單</button></div></section>`;
   } else {
     const q = questions[questionOrder[index]];
     const [role,career,study,jobs,explore] = q.profile;
@@ -420,7 +419,7 @@ screen.addEventListener('click', event => {
         saveAttempt();
         break;
       case 'menu':
-        if(teacherAccess){teacherAccess=false;teacherToken='';careerChoices={};teacherSupplement={};mode='menu';render();return;}
+        if(teacherAccess){teacherAccess=false;connection().then(client=>client.logout()).catch(()=>{});mode='menu';render();return;}
         mode='menu';attempt=null;sessionStorage.removeItem('idol-race');
         refreshClock();render();
         return;
@@ -430,14 +429,15 @@ screen.addEventListener('click', event => {
 });
 let attempt, result, answers=[], busy=false;
 const active=()=>['route','answer'].includes(mode);
+let clientPromise;
+function connection(){
+ if(!clientPromise) clientPromise=import('./quiz-spark.js')
+  .then(module=>module.createQuizConnection(window.quizConfig,questionOrder.map(id=>questions[id].route)))
+  .catch(err=>{clientPromise=null;throw err;});
+ return clientPromise;
+}
 async function api(path,body){
- const {apiBase}=window.quizConfig;
- const headers={'Content-Type':'application/json'};
- if(path.startsWith('teacher/')&&teacherToken)headers.Authorization='Bearer '+teacherToken;
- const response=await fetch(apiBase.replace(/\/$/,'')+'/'+path,{method:'POST',headers,body:JSON.stringify(body)});
- const data=await response.json();
- if(!response.ok) throw Object.assign(new Error(data.error),{status:response.status});
- return data;
+ return (await connection()).api(path,body);
 }
 function refreshClock(){
  const clock=document.querySelector('#clock');
@@ -467,15 +467,7 @@ screen.addEventListener('submit',async event=>{
  button.disabled=true;status.textContent='';
  try{
   if(kind==='login'){
-   const {apiKey}=window.quizConfig;
-   const auth=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(apiKey),{
-     method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({email:input.email,password:input.password,returnSecureToken:true})
-   });
-   if(!auth.ok)throw Object.assign(new Error('教師帳號或密碼無法登入，請確認 Firebase 設定'),{status:401});
-   teacherToken=(await auth.json()).idToken;
-   try{({careerChoices,teacherSupplement}=await api('teacher/intro',{}));}
-   catch(err){teacherToken='';throw err;}
+   await (await connection()).enterTeacher(input.email,input.password);
    teacherAccess=true;mode='teacher';render('#teacher-person');return;
   }
   if(kind==='start'){

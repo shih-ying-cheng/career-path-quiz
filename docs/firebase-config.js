@@ -1,4 +1,7 @@
 window.quizConfig = {
-  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
-  apiBase: "https://asia-east1-YOUR_FIREBASE_PROJECT_ID.cloudfunctions.net/quiz"
+  apiKey:"AIzaSyBSGjG_hTSS6LsVzy0dIIotwfzqRBsrqH8",
+  authDomain: "career-path-quiz-9fb3b.firebaseapp.com",
+  databaseURL: "https://career-path-quiz-9fb3b-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "career-path-quiz-9fb3b",
+  teacherUid: "FS0fzHCKUxWypR0QPolTq26EZfK2"
 };
